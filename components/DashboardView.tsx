@@ -666,7 +666,7 @@ export default function DashboardView({ user, transactions, setView, cards = [],
                     <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="name" stroke="#525252" fontSize={10} fontClassName="font-mono" />
+                <XAxis dataKey="name" stroke="#525252" fontSize={10} ClassName="font-mono" />
                 <YAxis stroke="#525252" fontSize={10} fontClassName="font-mono" />
                 <Tooltip 
                   contentStyle={{ backgroundColor: '#111111', borderColor: 'rgba(255,255,255,0.1)', borderRadius: '12px' }}
