@@ -24,7 +24,7 @@ import {
   Sparkles,
   Globe
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, type Variants } from 'motion/react';
 import { User } from '@/lib/types';
 
 interface LandingViewProps {
@@ -40,25 +40,24 @@ export default function LandingView({ user, setView, isRealDB }: LandingViewProp
   const [activeCardBlocked, setActiveCardBlocked] = useState(false);
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
 
-  // Container variants for staggered entrance
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
+ const containerVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1
     }
-  };
+  }
+};
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { 
-      opacity: 1, 
-      y: 0,
-      transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] }
-    }
-  };
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { 
+    opacity: 1, 
+    y: 0,
+    transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] as const }
+  }
+};
 
   const handleSimulateClearance = () => {
     setTestStatus('processing');
