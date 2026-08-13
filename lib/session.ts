@@ -1,25 +1,52 @@
-// In-memory active user "session" simulation — mirrors the original
-// Express server's behavior (a single module-scoped variable, no cookies
-// or JWTs). This is intentional parity with the source project, which was
-// designed as a single-process preview/demo app.
-//
-// NOTE: because this lives in server memory, it only works reliably when
-// the app runs as a single long-lived Node.js process (e.g. `next dev`,
-// `next start`, or a single container/instance). It will NOT persist
-// correctly across multiple serverless function instances (e.g. Vercel's
-// default deployment model horizontally scales API routes). If you deploy
-// to a multi-instance/serverless platform, replace this with real
-// authentication (cookies + a session store, or JWTs).
+import { SignJWT, jwtVerify } from 'jose';
+import { cookies } from 'next/headers';
 
-declare global {
-  // eslint-disable-next-line no-var
-  var __apexBankCurrentUserId: string | undefined;
+const COOKIE_NAME = 'apexbank_session';
+const SESSION_DURATION = 60 * 60 * 24 * 7; // 7 দিন (সেকেন্ডে)
+
+function getSecretKey() {
+  const secret = process.env.SESSION_SECRET;
+  if (!secret) {
+    throw new Error('❌ SESSION_SECRET environment variable is not set.');
+  }
+  return new TextEncoder().encode(secret);
 }
 
-export function getCurrentUserId(): string {
-  return globalThis.__apexBankCurrentUserId ?? '';
+// লগইন/রেজিস্টারের পর কল করুন — cookie সেট করে
+export async function setCurrentUserId(userId: string): Promise<void> {
+  const token = await new SignJWT({ userId })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setIssuedAt()
+    .setExpirationTime(`${SESSION_DURATION}s`)
+    .sign(getSecretKey());
+
+  const cookieStore = await cookies();
+  cookieStore.set(COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: SESSION_DURATION,
+    path: '/',
+  });
 }
 
-export function setCurrentUserId(userId: string): void {
-  globalThis.__apexBankCurrentUserId = userId;
+// যেকোনো API route থেকে বর্তমান ইউজার আইডি পড়তে কল করুন
+export async function getCurrentUserId(): Promise<string> {
+  try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(COOKIE_NAME)?.value;
+    if (!token) return '';
+
+    const { payload } = await jwtVerify(token, getSecretKey());
+    return (payload.userId as string) ?? '';
+  } catch (err) {
+    // টোকেন এক্সপায়ার্ড বা invalid হলে চুপচাপ লগআউট অবস্থা রিটার্ন করি
+    return '';
+  }
+}
+
+// লগআউটের সময় কল করুন
+export async function clearCurrentUserId(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.delete(COOKIE_NAME);
 }
