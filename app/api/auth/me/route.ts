@@ -4,7 +4,7 @@ import { getCurrentUserId, setCurrentUserId } from '@/lib/session';
 
 export async function GET() {
   try {
-    const currentUserId = getCurrentUserId();
+    const currentUserId = await getCurrentUserId();
     if (!currentUserId) {
       return NextResponse.json({ user: null, isRealDB: DBService.isUsingRealDB() });
     }
@@ -13,7 +13,7 @@ export async function GET() {
       // Fallback to first user
       const users = await DBService.getUsers();
       if (users.length > 0) {
-        setCurrentUserId(users[0].id);
+        await setCurrentUserId(users[0].id);
         return NextResponse.json({ user: users[0], isRealDB: DBService.isUsingRealDB() });
       }
       return NextResponse.json({ user: null, isRealDB: DBService.isUsingRealDB() });

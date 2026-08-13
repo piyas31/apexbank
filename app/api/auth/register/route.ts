@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
     };
 
     const created = await DBService.createUser(newUser);
-    setCurrentUserId(created.id);
+    await setCurrentUserId(created.id);
     return NextResponse.json({ success: true, user: created });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

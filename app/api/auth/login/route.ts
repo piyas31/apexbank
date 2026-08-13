@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
   try {
     const normalizedEmail = email.toLowerCase().trim();
     if (normalizedEmail === 'admin@apexbank.com' && password === 'admin') {
-      setCurrentUserId('usr_admin');
+      await setCurrentUserId('usr_admin');
       const adminUser = await DBService.getUserById('usr_admin');
       return NextResponse.json({ success: true, user: adminUser });
     }
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Incorrect password' }, { status: 400 });
     }
 
-    setCurrentUserId(user.id);
+    await setCurrentUserId(user.id);
     return NextResponse.json({ success: true, user });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
