@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const adminUser = await DBService.getUserById(getCurrentUserId());
+    const adminUser = await DBService.getUserById(await getCurrentUserId());
     if (!adminUser || adminUser.role !== 'admin') {
       return NextResponse.json({ error: 'Admin role required.' }, { status: 403 });
     }

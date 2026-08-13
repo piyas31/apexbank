@@ -6,7 +6,7 @@ import { getCurrentUserId } from '@/lib/session';
 export async function POST(req: NextRequest) {
   const { depositId } = await req.json();
   try {
-    const user = await DBService.getUserById(getCurrentUserId());
+    const user = await DBService.getUserById(await getCurrentUserId());
     if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 });
 
     if (user.status === 'frozen') {

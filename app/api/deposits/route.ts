@@ -4,7 +4,7 @@ import { getCurrentUserId } from '@/lib/session';
 
 export async function GET() {
   try {
-    const user = await DBService.getUserById(getCurrentUserId());
+    const user = await DBService.getUserById(await getCurrentUserId());
     if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 });
 
     let deps;

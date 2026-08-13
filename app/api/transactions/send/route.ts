@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const sender = await DBService.getUserById(getCurrentUserId());
+    const sender = await DBService.getUserById(await getCurrentUserId());
     if (!sender) return NextResponse.json({ error: 'Sender not found' }, { status: 404 });
 
     if (sender.status === 'frozen') {

@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
-    setCurrentUserId(userId);
+    await setCurrentUserId(userId);
     return NextResponse.json({ success: true, user });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
