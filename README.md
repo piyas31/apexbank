@@ -21,7 +21,6 @@ Open http://localhost:3000.
 ### Login
 
 - Admin: `admin@apexbank.com` / `admin`
-- Demo user: `piyasreza244@gmail.com` / `piyas`
 - Demo user: `sarah@bank.com` / `sarah`
 - Or register a new account from the landing page.
 
