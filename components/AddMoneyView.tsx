@@ -8,7 +8,7 @@ interface AddMoneyViewProps {
   user: User;
   onAddMoney: (amount: number, sourceCard: string, cardType: string) => Promise<{ success: boolean; error?: string }>;
 }
-
+//check
 export default function AddMoneyView({ user, onAddMoney }: AddMoneyViewProps) {
   const [amount, setAmount] = useState('');
   const [cardNumber, setCardNumber] = useState('');
